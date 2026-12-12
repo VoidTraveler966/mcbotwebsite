@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MCBot Panel</title>
+<style>
+  :root { --zemin:#14161b; --kart:#1d2028; --cizgi:#2c303a; --yazi:#e7e9ee; --soluk:#9aa0ad; --vurgu:#4caf50; --hata:#e5534b; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--zemin); color:var(--yazi); }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 16px 60px; }
+  h1 { font-size: 24px; margin: 0 0 4px; }
+  .kart { background:var(--kart); border:1px solid var(--cizgi); border-radius:10px; padding:16px; margin-top:16px; }
+  .kart h2 { font-size:16px; margin:0 0 12px; }
+  label { display:block; font-size:13px; color:var(--soluk); margin:10px 0 4px; }
+  input { width:100%; padding:9px 10px; border-radius:6px; border:1px solid var(--cizgi); background:#111318; color:var(--yazi); font-size:14px; }
+  button { padding:9px 14px; border-radius:6px; border:0; background:var(--vurgu); color:#fff; font-weight:600; cursor:pointer; font-size:14px; margin-top:10px; }
+  button.ikinci { background:#3a3f4b; }
+  button.kirmizi { background:var(--hata); }
+  .satir { display:flex; gap:8px; flex-wrap:wrap; }
+  .satir > * { flex:1; min-width:140px; }
+  .rozet { display:inline-block; padding:3px 10px; border-radius:99px; font-size:12px; font-weight:700; background:#3a3f4b; }
+  .rozet.pro { background:#2f6fd6; } .rozet.ultra { background:#9b4dd6; }
+  #log { background:#0d0f13; border-radius:6px; padding:10px; height:220px; overflow:auto; font: 12px/1.5 ui-monospace, Consolas, monospace; white-space:pre-wrap; }
+  .mesaj { margin-top:8px; font-size:13px; min-height:18px; }
+  .mesaj.hata { color:var(--hata); } .mesaj.iyi { color:var(--vurgu); }
+  .gizli { display:none; }
+  .soluk { color:var(--soluk); font-size:13px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>MCBot Panel</h1>
+  <div class="soluk">Botun bizim sunucumuzda çalışır, bilgisayarını açık tutman gerekmez.</div>
+
+  <!-- Giriş -->
+  <section id="giris" class="kart">
+    <h2>Giriş yap ya da kayıt ol</h2>
+    <label>E-posta</label><input id="eposta" type="email" autocomplete="email">
+    <label>Şifre (en az 6 karakter)</label><input id="sifre" type="password" autocomplete="current-password">
+    <div class="satir"><button id="girisBtn">Giriş yap</button><button id="kayitBtn" class="ikinci">Kayıt ol (Lite ücretsiz)</button></div>
+    <div id="girisMesaj" class="mesaj"></div>
+  </section>
+
+  <!-- Panel -->
+  <section id="panel" class="gizli">
+    <div class="kart">
+      <div class="satir" style="align-items:center">
+        <div><span id="eposta2" class="soluk"></span><br>Sürüm: <span id="surum" class="rozet">LITE</span> <span id="bitis" class="soluk"></span></div>
+        <div style="text-align:right"><button id="cikisBtn" class="ikinci">Çıkış</button></div>
+      </div>
+    </div>
+
+    <div class="kart">
+      <h2>Sunucu ayarları</h2>
+      <div class="satir">
+        <div><label>Sunucu adresi</label><input id="host" placeholder="sunucum.aternos.me"></div>
+        <div><label>Port (boş bırakılabilir)</label><input id="port" placeholder="25565"></div>
+      </div>
+      <div class="satir">
+        <div><label>Botun adı</label><input id="username" placeholder="MCBot"></div>
+        <div><label>Minecraft sürümü</label><input id="version" placeholder="1.21.4"></div>
+      </div>
+      <label>Sahipler (oyundaki adın; birden fazlaysa virgülle)</label><input id="sahipler" placeholder="VoidTraveler">
+      <button id="kaydetBtn">Ayarları kaydet</button>
+      <div class="soluk" style="margin-top:6px">Not: Sunucu "offline mode" (korsan girişe açık) olmalı. Aternos'ta: Options &gt; Cracked: açık.</div>
+      <div id="ayarMesaj" class="mesaj"></div>
+    </div>
+
+    <div class="kart">
+      <h2>Bot</h2>
+      <div>Durum: <b id="durum">Kapalı</b></div>
+      <div class="satir"><button id="baslatBtn">Başlat</button><button id="durdurBtn" class="kirmizi">Durdur</button></div>
+      <div id="botMesaj" class="mesaj"></div>
+      <label>Kayıt</label><div id="log"></div>
+      <div class="satir" style="margin-top:8px"><input id="sohbet" placeholder="Botun sohbete yazacağı mesaj ya da komut"><button id="sohbetBtn" class="ikinci" style="flex:0">Gönder</button></div>
+      <div class="soluk" style="margin-top:6px">Komutları oyunda sohbete yazarsın (ör. !gel, !yardim). Botun cevapları burada da görünür.</div>
+    </div>
+
+    <div class="kart">
+      <h2>Üyelik kodu</h2>
+      <div class="soluk">Pro ya da Ultra aldıysan e-postana gelen kodu buraya yaz.</div>
+      <div class="satir"><input id="kod" placeholder="ULTRA-XXXXXXXXXXXX"><button id="kodBtn" style="flex:0">Kullan</button></div>
+      <div id="kodMesaj" class="mesaj"></div>
+    </div>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// ---- BURAYI DOLDUR (bkz. KURULUM.md) ----
+const SUPABASE_URL = 'https://yfrxgrbrorffosknrviy.supabase.co/rest/v1/'
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlmcnhncmJyb3JmZm9za25ydml5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwMDI0MTAsImV4cCI6MjExMjU3ODQxMH0.k3h0pBxsZdeFOR6IUTcPRBT-2uzImcwePBpMEepV2HE'
+const API = 'https://mcbot-sunucu.onrender.com'
+// -----------------------------------------
+
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+const $ = (id) => document.getElementById(id)
+let token = null
+let zamanlayici = null
+
+function yaz(el, metin, tur) { $(el).textContent = metin || ''; $(el).className = 'mesaj ' + (tur || '') }
+
+async function api(yol, govde) {
+  const y = await fetch(API + yol, {
+    method: govde ? 'POST' : 'GET',
+    headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+    body: govde ? JSON.stringify(govde) : undefined,
+  })
+  const v = await y.json().catch(() => ({ hata: 'Sunucuya ulaşılamadı (uyanıyor olabilir, 30 sn sonra tekrar dene).' }))
+  if (!y.ok) throw new Error(v.hata || 'Hata')
+  return v
+}
+
+async function yenile(ilk) {
+  try {
+    const v = await api('/api/ben')
+    $('eposta2').textContent = v.email
+    $('surum').textContent = v.surum.toUpperCase()
+    $('surum').className = 'rozet ' + v.surum
+    $('bitis').textContent = v.surum !== 'lite' && v.bitis ? '(bitiş: ' + new Date(v.bitis).toLocaleDateString('tr-TR') + ')' : ''
+    $('durum').textContent = v.calisiyor ? (v.oyunda ? 'Oyunda' : v.durum) : 'Kapalı'
+    const log = $('log'); const altta = log.scrollTop + log.clientHeight >= log.scrollHeight - 5
+    log.textContent = v.log.join('\n'); if (altta) log.scrollTop = log.scrollHeight
+    if (ilk && v.ayar) {
+      $('host').value = v.ayar.host || ''; $('port').value = v.ayar.port || ''; $('username').value = v.ayar.username || ''
+      $('version').value = v.ayar.version || ''; $('sahipler').value = (v.ayar.sahipler || []).join(', ')
+    }
+  } catch (e) { yaz('botMesaj', e.message, 'hata') }
+}
+
+async function oturum(s) {
+  token = s ? s.access_token : null
+  $('giris').classList.toggle('gizli', Boolean(token))
+  $('panel').classList.toggle('gizli', !token)
+  clearInterval(zamanlayici)
+  if (token) { await yenile(true); zamanlayici = setInterval(yenile, 3000) }
+}
+
+$('girisBtn').onclick = async () => {
+  const { error } = await sb.auth.signInWithPassword({ email: $('eposta').value.trim(), password: $('sifre').value })
+  if (error) yaz('girisMesaj', 'Giriş olmadı: ' + error.message, 'hata')
+}
+$('kayitBtn').onclick = async () => {
+  const { data, error } = await sb.auth.signUp({ email: $('eposta').value.trim(), password: $('sifre').value })
+  if (error) return yaz('girisMesaj', 'Kayıt olmadı: ' + error.message, 'hata')
+  if (!data.session) yaz('girisMesaj', 'E-postana bir onay bağlantısı gönderdik. Onaylayıp giriş yap.', 'iyi')
+}
+$('cikisBtn').onclick = () => sb.auth.signOut()
+$('kaydetBtn').onclick = async () => {
+  try {
+    await api('/api/ayar', { host: $('host').value, port: $('port').value || null, username: $('username').value, version: $('version').value, sahipler: $('sahipler').value })
+    yaz('ayarMesaj', 'Kaydedildi.', 'iyi')
+  } catch (e) { yaz('ayarMesaj', e.message, 'hata') }
+}
+$('baslatBtn').onclick = async () => { try { await api('/api/baslat', {}); yaz('botMesaj', 'Başlatılıyor...', 'iyi') } catch (e) { yaz('botMesaj', e.message, 'hata') } }
+$('durdurBtn').onclick = async () => { try { await api('/api/durdur', {}); yaz('botMesaj', 'Durduruluyor...', 'iyi') } catch (e) { yaz('botMesaj', e.message, 'hata') } }
+$('sohbetBtn').onclick = async () => {
+  try { await api('/api/sohbet', { mesaj: $('sohbet').value }); $('sohbet').value = '' } catch (e) { yaz('botMesaj', e.message, 'hata') }
+}
+$('kodBtn').onclick = async () => {
+  try {
+    const v = await api('/api/kod', { kod: $('kod').value })
+    yaz('kodMesaj', `${v.surum.toUpperCase()} açıldı! Bitiş: ${new Date(v.bitis).toLocaleDateString('tr-TR')}. Botu durdurup yeniden başlat.`, 'iyi')
+    $('kod').value = ''; yenile()
+  } catch (e) { yaz('kodMesaj', e.message, 'hata') }
+}
+
+sb.auth.getSession().then(({ data }) => oturum(data.session))
+sb.auth.onAuthStateChange((_olay, s) => oturum(s))
+</script>
+</body>
+</html>
