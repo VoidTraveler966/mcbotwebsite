@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>MCBot Yönetim</title>
+<style>
+  body { margin:0; font-family: system-ui, "Segoe UI", sans-serif; background:#14161b; color:#e7e9ee; }
+  main { max-width:700px; margin:0 auto; padding:24px 16px; }
+  .kart { background:#1d2028; border:1px solid #2c303a; border-radius:10px; padding:16px; margin-top:16px; }
+  label { display:block; font-size:13px; color:#9aa0ad; margin:10px 0 4px; }
+  input, select { width:100%; padding:9px; border-radius:6px; border:1px solid #2c303a; background:#111318; color:#e7e9ee; }
+  button { padding:9px 14px; border-radius:6px; border:0; background:#4caf50; color:#fff; font-weight:600; cursor:pointer; margin-top:10px; }
+  pre { background:#0d0f13; padding:10px; border-radius:6px; white-space:pre-wrap; font-size:13px; }
+  table { width:100%; font-size:12px; border-collapse:collapse; } td, th { border-bottom:1px solid #2c303a; padding:4px; text-align:left; }
+</style>
+</head>
+<body>
+<main>
+  <h1>MCBot Yönetim</h1>
+  <div class="kart">
+    <label>Yönetici anahtarı (Render'daki ADMIN_ANAHTARI; kaydedilmez)</label>
+    <input id="anahtar" type="password">
+  </div>
+  <div class="kart">
+    <h3>Kod üret</h3>
+    <label>Sürüm</label><select id="surum"><option value="pro">Pro</option><option value="ultra">Ultra</option></select>
+    <label>Gün</label><input id="gun" type="number" value="30">
+    <label>Adet</label><input id="adet" type="number" value="1">
+    <button id="uretBtn">Üret</button>
+    <pre id="sonuc"></pre>
+  </div>
+  <div class="kart">
+    <h3>Son kodlar</h3>
+    <button id="listeBtn">Listele</button>
+    <table id="tablo"></table>
+  </div>
+</main>
+<script>
+const API = 'https://mcbot-sunucu.onrender.com'
+const $ = (id) => document.getElementById(id)
+async function api(yol, govde) {
+  const y = await fetch(API + yol, { method: govde ? 'POST' : 'GET', headers: { 'X-Admin-Anahtar': $('anahtar').value, 'Content-Type': 'application/json' }, body: govde ? JSON.stringify(govde) : undefined })
+  const v = await y.json().catch(() => ({ hata: 'Sunucuya ulaşılamadı (uyanıyor olabilir).' }))
+  if (!y.ok) throw new Error(v.hata || 'Hata')
+  return v
+}
+$('uretBtn').onclick = async () => {
+  try { const v = await api('/api/admin/kod', { surum: $('surum').value, gun: $('gun').value, adet: $('adet').value }); $('sonuc').textContent = v.kodlar.join('\n') }
+  catch (e) { $('sonuc').textContent = e.message }
+}
+$('listeBtn').onclick = async () => {
+  try {
+    const v = await api('/api/admin/kodlar')
+    const t = $('tablo'); t.innerHTML = '<tr><th>Kod</th><th>Sürüm</th><th>Gün</th><th>Kullanıldı</th></tr>'
+    v.kodlar.forEach((k) => {
+      const tr = document.createElement('tr')
+      ;[k.kod, k.surum, k.gun, k.kullanim ? new Date(k.kullanim).toLocaleString('tr-TR') : '-'].forEach((x) => { const td = document.createElement('td'); td.textContent = x; tr.appendChild(td) })
+      t.appendChild(tr)
+    })
+  } catch (e) { $('sonuc').textContent = e.message }
+}
+</script>
+</body>
+</html>

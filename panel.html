@@ -26,6 +26,14 @@
   .mesaj.hata { color:var(--hata); } .mesaj.iyi { color:var(--vurgu); }
   .gizli { display:none; }
   .soluk { color:var(--soluk); font-size:13px; }
+  .cubuk { height:10px; background:#0d0f13; border-radius:5px; overflow:hidden; margin:4px 0 8px; }
+  .cubuk > div { height:100%; width:0; transition:width .4s; }
+  #canCubuk { background:#e5534b; } #aclikCubuk { background:#d6a24d; }
+  #envanter { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:4px; font-size:12px; margin-top:6px; }
+  #envanter div { background:#0d0f13; border-radius:4px; padding:4px 6px; }
+  .hizli button { flex:0; margin-top:6px; padding:6px 10px; font-size:13px; }
+  .ozellik { font-size:13px; padding:6px 0; border-top:1px solid var(--cizgi); }
+  .ozellik.kilitli { color:var(--soluk); }
 </style>
 </head>
 <body>
@@ -72,9 +80,29 @@
       <div>Durum: <b id="durum">Kapalı</b></div>
       <div class="satir"><button id="baslatBtn">Başlat</button><button id="durdurBtn" class="kirmizi">Durdur</button></div>
       <div id="botMesaj" class="mesaj"></div>
+      <div id="liteSure" class="soluk"></div>
       <label>Kayıt</label><div id="log"></div>
-      <div class="satir" style="margin-top:8px"><input id="sohbet" placeholder="Botun sohbete yazacağı mesaj ya da komut"><button id="sohbetBtn" class="ikinci" style="flex:0">Gönder</button></div>
-      <div class="soluk" style="margin-top:6px">Komutları oyunda sohbete yazarsın (ör. !gel, !yardim). Botun cevapları burada da görünür.</div>
+      <div class="satir" style="margin-top:8px"><input id="sohbet" placeholder="Komut (ör. !gel) ya da sohbete yazılacak mesaj"><button id="sohbetBtn" class="ikinci" style="flex:0">Gönder</button></div>
+      <div class="satir hizli"><button class="ikinci" data-k="!gel">!gel</button><button class="ikinci" data-k="!takip">!takip</button><button class="ikinci" data-k="!koru">!koru</button><button class="ikinci" data-k="!dur">!dur</button><button class="ikinci" data-k="!durum">!durum</button><button class="ikinci" data-k="!esyalarim">!esyalarim</button></div>
+      <div class="soluk" style="margin-top:6px">! ile başlayan yazı komut olarak çalışır (ilk sahibin adına). Diğer yazılar oyunda sohbete gider.</div>
+    </div>
+
+    <div class="kart" id="botKart">
+      <h2>Botun durumu</h2>
+      <div id="botYok" class="soluk">Bot oyunda değil.</div>
+      <div id="botVar" class="gizli">
+        <div class="satir"><div>Can: <b id="can">-</b>/20<div class="cubuk"><div id="canCubuk"></div></div></div><div>Açlık: <b id="aclik">-</b>/20<div class="cubuk"><div id="aclikCubuk"></div></div></div></div>
+        <div class="soluk">Konum: <span id="konum">-</span> · Seviye: <span id="seviye">-</span> · Şu an: <span id="isYazi">boşta</span></div>
+        <div class="soluk">Oyuncular: <span id="oyuncular">-</span></div>
+        <label>Envanter</label><div id="envanter"></div>
+      </div>
+    </div>
+
+    <div class="kart">
+      <h2>Sürümler</h2>
+      <div class="ozellik" data-s="lite"><b>Lite (ücretsiz):</b> gel/takip/koru, maden, eşya toplama, ev yapma, demir set gelişimi, basit PvP, yer kaydetme. Bot en fazla <span class="liteSaat">3</span> saat açık kalır.</div>
+      <div class="ozellik" data-s="pro"><b>Pro:</b> Lite + elmas set, şematik inşa, otomatik tarla, depo düzenleme/!bul, iksir, büyü, PvP antrenmanı, makro. Süre sınırı yok.</div>
+      <div class="ozellik" data-s="ultra"><b>Ultra:</b> Pro + kristal/anchor PvP, inci/su/olta PvP, öğrenen PvP, Nether portalı, netherite set, antik kalıntı, End ejderhası, Trial Chamber, koşullu görevler.</div>
     </div>
 
     <div class="kart">
@@ -120,6 +148,28 @@ async function yenile(ilk) {
     $('surum').className = 'rozet ' + v.surum
     $('bitis').textContent = v.surum !== 'lite' && v.bitis ? '(bitiş: ' + new Date(v.bitis).toLocaleDateString('tr-TR') + ')' : ''
     $('durum').textContent = v.calisiyor ? (v.oyunda ? 'Oyunda' : v.durum) : 'Kapalı'
+    const sira = ['lite', 'pro', 'ultra']
+    document.querySelectorAll('.ozellik').forEach((el) => el.classList.toggle('kilitli', sira.indexOf(el.dataset.s) > sira.indexOf(v.surum)))
+    document.querySelectorAll('.liteSaat').forEach((el) => { el.textContent = v.liteSaat })
+    if (v.surum === 'lite' && v.baslangic) {
+      const kalan = Math.max(0, v.liteSaat * 60 - Math.floor((Date.now() - v.baslangic) / 60000))
+      $('liteSure').textContent = `Lite: botun ${Math.floor(kalan / 60)} sa ${kalan % 60} dk sonra kapanacak. Pro/Ultra'da süre sınırı yok.`
+    } else $('liteSure').textContent = ''
+    const b = v.bot
+    $('botYok').classList.toggle('gizli', Boolean(b)); $('botVar').classList.toggle('gizli', !b)
+    if (b) {
+      $('can').textContent = Math.round(b.can); $('canCubuk').style.width = (b.can / 20 * 100) + '%'
+      $('aclik').textContent = b.aclik; $('aclikCubuk').style.width = (b.aclik / 20 * 100) + '%'
+      $('konum').textContent = b.konum.join(' '); $('seviye').textContent = b.seviye
+      $('isYazi').textContent = v.is ? (v.is.komut || v.is.ad || 'iş') + (v.is.adim ? ' - ' + v.is.adim : '') : 'boşta'
+      $('oyuncular').textContent = b.oyuncular.join(', ') || 'yok'
+      const env = $('envanter'); env.innerHTML = ''
+      b.envanter.forEach((e) => {
+        const d = document.createElement('div')
+        d.textContent = `${e.gorunen} x${e.adet}` + (e.dayanim !== null ? ` (%${e.dayanim})` : '') + (e.yuva >= 5 && e.yuva <= 8 ? ' [zırh]' : e.yuva === 45 ? ' [sol el]' : '')
+        env.appendChild(d)
+      })
+    }
     const log = $('log'); const altta = log.scrollTop + log.clientHeight >= log.scrollHeight - 5
     log.textContent = v.log.join('\n'); if (altta) log.scrollTop = log.scrollHeight
     if (ilk && v.ayar) {
@@ -142,7 +192,7 @@ $('girisBtn').onclick = async () => {
   if (error) yaz('girisMesaj', 'Giriş olmadı: ' + error.message, 'hata')
 }
 $('kayitBtn').onclick = async () => {
-  const { data, error } = await sb.auth.signUp({ email: $('eposta').value.trim(), password: $('sifre').value })
+  const { data, error } = await sb.auth.signUp({ email: $('eposta').value.trim(), password: $('sifre').value, options: { emailRedirectTo: location.origin + location.pathname } })
   if (error) return yaz('girisMesaj', 'Kayıt olmadı: ' + error.message, 'hata')
   if (!data.session) yaz('girisMesaj', 'E-postana bir onay bağlantısı gönderdik. Onaylayıp giriş yap.', 'iyi')
 }
@@ -155,13 +205,20 @@ $('kaydetBtn').onclick = async () => {
 }
 $('baslatBtn').onclick = async () => { try { await api('/api/baslat', {}); yaz('botMesaj', 'Başlatılıyor...', 'iyi') } catch (e) { yaz('botMesaj', e.message, 'hata') } }
 $('durdurBtn').onclick = async () => { try { await api('/api/durdur', {}); yaz('botMesaj', 'Durduruluyor...', 'iyi') } catch (e) { yaz('botMesaj', e.message, 'hata') } }
-$('sohbetBtn').onclick = async () => {
-  try { await api('/api/sohbet', { mesaj: $('sohbet').value }); $('sohbet').value = '' } catch (e) { yaz('botMesaj', e.message, 'hata') }
+async function gonderMetin(m) {
+  m = m.trim(); if (!m) return
+  try {
+    if (m.startsWith('!')) await api('/api/komut', { komut: m }); else await api('/api/sohbet', { mesaj: m })
+    yaz('botMesaj', 'Gönderildi: ' + m, 'iyi')
+  } catch (e) { yaz('botMesaj', e.message, 'hata') }
 }
+$('sohbetBtn').onclick = async () => { await gonderMetin($('sohbet').value); $('sohbet').value = '' }
+$('sohbet').onkeydown = (e) => { if (e.key === 'Enter') $('sohbetBtn').click() }
+document.querySelectorAll('.hizli button').forEach((b) => { b.onclick = () => gonderMetin(b.dataset.k) })
 $('kodBtn').onclick = async () => {
   try {
     const v = await api('/api/kod', { kod: $('kod').value })
-    yaz('kodMesaj', `${v.surum.toUpperCase()} açıldı! Bitiş: ${new Date(v.bitis).toLocaleDateString('tr-TR')}. Botu durdurup yeniden başlat.`, 'iyi')
+    yaz('kodMesaj', `${v.surum.toUpperCase()} açıldı! Bitiş: ${new Date(v.bitis).toLocaleDateString('tr-TR')}. Bot açıksa kendiliğinden yeniden başlar.`, 'iyi')
     $('kod').value = ''; yenile()
   } catch (e) { yaz('kodMesaj', e.message, 'hata') }
 }
