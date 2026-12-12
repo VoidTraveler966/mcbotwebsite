@@ -142,6 +142,7 @@ footer .kap { display: flex; flex-wrap: wrap; justify-content: space-between; ga
 <a href="#komutlar">Komutlar</a>
 <a href="#notlar">Sürüm notları</a>
 <a href="paketler.html">Paketler</a>
+<a href="panel.html">Panel</a>
 <a class="dugme ana" href="#indir">İndir</a>
 </div>
 </nav>
@@ -151,7 +152,7 @@ footer .kap { display: flex; flex-wrap: wrap; justify-content: space-between; ga
 <main>
 <div class="kap giris" id="ust">
 <div>
-<p class="rozet">Ücretsiz · Windows ve Android</p>
+<p class="rozet">Lite ücretsiz · Pro ve Ultra web panelinde</p>
 <h1>Minecraft'ta seninle çalışan bot.</h1>
 <p class="alt">Sohbete Türkçe komut yaz: MCBot odun keser, maden kazar, demir ve elmas set yapar, kendine ev kurar. Sen oynarken o da çalışır.</p>
 <div class="dugmeler">
@@ -161,6 +162,7 @@ Windows için indir</a>
 <a class="dugme ikinci" href="#indir" data-indir="android">
 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg>
 Android APK</a>
+<a class="dugme ikinci" href="panel.html">Pro / Ultra: web paneli</a>
 </div>
 <p class="surum-yazi"><span data-surum-metni>Son sürüm GitHub'dan alınıyor…</span> · Minecraft Java Edition 1.20–1.21</p>
 </div>
@@ -228,7 +230,7 @@ Android APK</a>
 <section id="indir">
 <div class="kap">
 <div class="indir-ust">
-<div class="baslik" style="margin:0"><h2>İndir</h2><p>Cihazını seç. Düğmeye basınca 5 saniye sonra en son sürüm doğrudan iner.</p></div>
+<div class="baslik" style="margin:0"><h2>İndir (Lite)</h2><p>Cihazını seç. Düğmeye basınca 5 saniye sonra en son Lite sürüm doğrudan iner. Pro ve Ultra indirme istemez: <a href="panel.html">web panelinden</a> kullanılır, bot 7/24 bizim sunucumuzda çalışır.</p></div>
 <p class="surum-rozet bekliyor" id="surum-rozet"><i aria-hidden="true"></i><span data-surum-metni>Son sürüm alınıyor…</span></p>
 </div>
 <div class="izgara">
@@ -236,7 +238,7 @@ Android APK</a>
 <h3>Windows</h3>
 <p class="soluk" style="font-size:16px">Kurulum dosyasını çalıştır. "Bilgisayarınız korundu" uyarısı çıkarsa <strong style="color:var(--yazi)">Ek bilgi → Yine de çalıştır</strong> de.</p>
 <p class="dosya-bilgi" id="bilgi-windows">MCBot-Kurulum.exe</p>
-<a class="dugme ana" href="https://github.com/voidtraveler966y/mcbot/releases/latest/download/MCBot-Kurulum.exe" data-indir="windows">
+<a class="dugme ana" href="https://github.com/voidtraveler966y/mcbot-lite/releases/latest/download/MCBot-Kurulum.exe" data-indir="windows">
 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 20h16"/></svg>
 Windows için indir</a>
 </div>
@@ -244,7 +246,7 @@ Windows için indir</a>
 <h3>Android</h3>
 <p class="soluk" style="font-size:16px">APK'yı telefonda aç. "Bilinmeyen kaynaklar" izni isterse dosyayı açtığın uygulamaya izin ver. Chrome'un "bu dosya zararlı olabilir" uyarısı bütün APK'larda çıkar; <strong style="color:var(--yazi)">Yine de indir</strong> de.</p>
 <p class="dosya-bilgi" id="bilgi-android">MCBot.apk</p>
-<a class="dugme ana" href="https://github.com/voidtraveler966y/mcbot/releases/latest/download/MCBot.apk" data-indir="android">
+<a class="dugme ana" href="https://github.com/voidtraveler966y/mcbot-lite/releases/latest/download/MCBot.apk" data-indir="android">
 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 20h16"/></svg>
 Android için indir</a>
 </div>
@@ -271,6 +273,7 @@ Android için indir</a>
 <div class="dugmeler" style="justify-content:center">
 <a class="dugme ana" href="#indir">MCBot'u indir</a>
 <a class="dugme ikinci" href="paketler.html">Paketleri gör</a>
+<a class="dugme ikinci" href="panel.html">Web paneli</a>
 </div>
 </div>
 </section>
@@ -302,7 +305,7 @@ Android için indir</a>
 (function () {
   'use strict';
   // ---------------------------------------------------------------- ayarlar
-  var DEPO = 'voidtraveler966y/mcbot';
+  var DEPO = 'voidtraveler966y/mcbot-lite'; // Lite sürümün açık deposu (Pro/Ultra web panelinde)
   var SAYAC_SN = 5;
   var ONBELLEK_DK = 10; // GitHub'ın saatte 60 istek sınırına takılmamak için sonuç 10 dk saklanır
   var YEDEK = {
