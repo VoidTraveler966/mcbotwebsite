@@ -34,7 +34,7 @@
   .hizli button { flex:0; margin-top:6px; padding:6px 10px; font-size:13px; }
   .ozellik { font-size:13px; padding:6px 0; border-top:1px solid var(--cizgi); }
   .ozellik.kilitli { color:var(--soluk); }
-  #harita { width:100%; max-width:390px; aspect-ratio:1; image-rendering:pixelated; border-radius:8px; background:#0d0f13; display:block; cursor:crosshair; }
+  #harita { width:100%; max-width:650px; aspect-ratio:1; image-rendering:pixelated; border-radius:8px; background:#0d0f13; display:block; cursor:crosshair; }
   .harita-alt { display:flex; flex-wrap:wrap; gap:4px 14px; font-size:12px; color:var(--soluk); margin-top:6px; }
   .harita-alt i { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:5px; vertical-align:-1px; }
   #kameraCerceve { width:100%; height:380px; border:0; border-radius:8px; background:#000; margin-top:8px; }
@@ -105,7 +105,7 @@
     <div class="kart">
       <div class="satir" style="align-items:center"><h2 style="margin:0">Harita</h2><button id="haritaBtn" class="ikinci" style="flex:0;margin:0">Haritayı kapat</button></div>
       <div id="haritaKutu">
-      <canvas id="harita" width="390" height="390" style="margin-top:10px"></canvas>
+      <canvas id="harita" width="650" height="650" style="margin-top:10px"></canvas>
       <div class="harita-alt"><span><i style="background:#fff;border:1px solid #333"></i>Bot</span><span><i style="background:#3d8bfd"></i>Oyuncu</span><span><i style="background:#e5413a"></i>Düşman</span><span>Kuzey yukarıda · 65×65 blok</span></div>
       <div id="haritaBilgi" class="soluk" style="margin-top:4px">Bot oyunda değil.</div>
       <div class="soluk">Haritada bir yere tıklayınca bot oraya yürür.</div>
@@ -116,6 +116,9 @@
     <div class="kart">
       <h2>Kamera (Ultra)</h2>
       <div class="soluk">Botun gözünden canlı 3D görüntü. Aynı anda tek kişi açabilir, birkaç dakika sonra kendiliğinden kapanır.</div>
+      <label>Görüş mesafesi: <b id="mesafeYazi">3</b> chunk</label>
+      <input id="mesafe" type="range" min="1" max="6" value="3" style="padding:0">
+      <div class="soluk">Yüksek değer daha uzağı gösterir ama daha çok kasar ve gecikir. Kasarsa düşür (2-3 önerilir). Değiştirince kamerayı yeniden aç.</div>
       <div class="satir"><button id="kameraAcBtn">Kamerayı aç</button><button id="kameraKapatBtn" class="ikinci">Kapat</button></div>
       <div id="kameraMesaj" class="mesaj"></div>
       <div id="kameraKutu" class="gizli"><iframe id="kameraCerceve" title="Bot kamerası"></iframe><a id="kameraLink" target="_blank" rel="noopener" class="soluk">Yeni sekmede aç</a></div>
@@ -315,10 +318,13 @@ $('harita').onclick = (e) => {
 setInterval(haritaYenile, 2000)
 
 // ---- kamera (Ultra)
+$('mesafe').value = localStorage.getItem('mcbotMesafe') || '3'
+$('mesafeYazi').textContent = $('mesafe').value
+$('mesafe').oninput = () => { $('mesafeYazi').textContent = $('mesafe').value; localStorage.setItem('mcbotMesafe', $('mesafe').value) }
 $('kameraAcBtn').onclick = async () => {
   yaz('kameraMesaj', 'Kamera açılıyor...', '')
   try {
-    const v = await api('/api/kamera', { ac: true })
+    const v = await api('/api/kamera', { ac: true, mesafe: Number($('mesafe').value) })
     const adres = API + v.adres
     $('kameraCerceve').src = adres; $('kameraLink').href = adres
     $('kameraKutu').classList.remove('gizli')
