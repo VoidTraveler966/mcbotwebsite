@@ -61,11 +61,19 @@
         <div><span id="eposta2" class="soluk"></span><br>Sürüm: <span id="surum" class="rozet">LITE</span> <span id="bitis" class="soluk"></span></div>
         <div style="text-align:right"><button id="cikisBtn" class="ikinci">Çıkış</button></div>
       </div>
+      <button id="tamBtn" style="width:100%">Tam paneli aç (masaüstü görünümü: resimli envanter, bildirimler, komut düğmeleri, şematikler)</button>
     </div>
 
     <div class="kart">
       <h2>Sunucu ayarları</h2>
-      <div class="satir">
+      <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="lanSec" style="width:auto"> LAN dünyama köprüyle bağlan (Ultra)</label>
+      <div id="kopruAlan" class="gizli" style="margin:6px 0 10px">
+        <div class="soluk">1) Aşağıdan <b>Köprü kodu al</b>. 2) Bilgisayarında MCBot'u aç, <b>Web köprüsü</b> kartına kodu yaz, LAN dünyanı seçip <b>Bağla</b> de. 3) Ayarları kaydedip botu başlat. Bilgisayarındaki MCBot açık kalmalı.</div>
+        <button id="kopruKodBtn" class="ikinci">Köprü kodu al</button>
+        <div id="kopruKod" style="font-family:monospace;font-size:18px;margin:6px 0"></div>
+        <div id="kopruDurum" class="soluk">Köprü: bağlı değil</div>
+      </div>
+      <div class="satir" id="sunucuAlan">
         <div><label>Sunucu adresi</label><input id="host" placeholder="sunucum.aternos.me"></div>
         <div><label>Port (boş bırakılabilir)</label><input id="port" placeholder="25565"></div>
       </div>
@@ -73,6 +81,9 @@
         <div><label>Botun adı</label><input id="username" placeholder="MCBot"></div>
         <div><label>Minecraft sürümü</label><input id="version" placeholder="1.21.4"></div>
       </div>
+      <label>Giriş türü</label>
+      <select id="giris"><option value="offline">Korsan / offline (ad sizden)</option><option value="microsoft">Microsoft hesabı (bot için satın alınmış hesap)</option></select>
+      <div class="soluk">Normal LAN dünyaları hesap doğrular: ya Microsoft girişi ya da dünyayı açan oyunda LAN'ı offline yapan bir mod gerekir.</div>
       <label>Sahipler (oyundaki adın; birden fazlaysa virgülle)</label><input id="sahipler" placeholder="VoidTraveler">
       <button id="kaydetBtn">Ayarları kaydet</button>
       <div class="soluk" style="margin-top:6px">Not: Sunucu "offline mode" (korsan girişe açık) olmalı. Aternos'ta: Options &gt; Cracked: açık.</div>
@@ -85,6 +96,7 @@
       <div class="satir"><button id="baslatBtn">Başlat</button><button id="durdurBtn" class="kirmizi">Durdur</button></div>
       <div id="botMesaj" class="mesaj"></div>
       <div id="liteSure" class="soluk"></div>
+      <div id="msaKutu" class="mesaj iyi gizli"></div>
       <label>Kayıt</label><div id="log"></div>
       <div class="satir" style="margin-top:8px"><input id="sohbet" placeholder="Komut (ör. !gel) ya da sohbete yazılacak mesaj"><button id="sohbetBtn" class="ikinci" style="flex:0">Gönder</button></div>
       <div class="satir hizli"><button class="ikinci" data-k="!gel">!gel</button><button class="ikinci" data-k="!takip">!takip</button><button class="ikinci" data-k="!koru">!koru</button><button class="ikinci" data-k="!dur">!dur</button><button class="ikinci" data-k="!durum">!durum</button><button class="ikinci" data-k="!esyalarim">!esyalarim</button></div>
@@ -167,6 +179,9 @@ async function api(yol, govde) {
 }
 
 function botGuncelle(v) {
+  const mk = v.msaKod
+  $('msaKutu').classList.toggle('gizli', !mk)
+  if (mk) $('msaKutu').innerHTML = 'Microsoft girişi: <a href="' + encodeURI(mk.adres) + '" target="_blank" rel="noopener">' + mk.adres.replace(/[<>&"]/g, '') + '</a> adresine gidip şu kodu yaz: <b>' + String(mk.kod).replace(/[<>&"]/g, '') + '</b>'
   $('durum').textContent = v.calisiyor ? (v.oyunda ? 'Oyunda' : v.durum) : 'Kapalı'
   const b = v.bot
   $('botYok').classList.toggle('gizli', Boolean(b)); $('botVar').classList.toggle('gizli', !b)
@@ -200,17 +215,26 @@ async function yenile(ilk) {
       $('liteSure').textContent = `Lite: botun ${Math.floor(kalan / 60)} sa ${kalan % 60} dk sonra kapanacak. Pro/Ultra'da süre sınırı yok.`
     } else $('liteSure').textContent = ''
     botGuncelle(v)
+    $('kopruDurum').textContent = v.kopru ? 'Köprü bağlı' + (v.kopru.dunya ? ': ' + v.kopru.dunya : '') : 'Köprü: bağlı değil'
     const log = $('log'); const altta = log.scrollTop + log.clientHeight >= log.scrollHeight - 5
     log.textContent = v.log.join('\n'); if (altta) log.scrollTop = log.scrollHeight
     if (ilk && v.ayar) {
       $('host').value = v.ayar.host || ''; $('port').value = v.ayar.port || ''; $('username').value = v.ayar.username || ''
       $('version').value = v.ayar.version || ''; $('sahipler').value = (v.ayar.sahipler || []).join(', ')
+      $('lanSec').checked = Boolean(v.ayar.lan); $('giris').value = v.ayar.giris === 'microsoft' ? 'microsoft' : 'offline'
+      if (v.ayar.lan) $('host').value = ''
+      lanGoster()
     }
   } catch (e) { yaz('botMesaj', e.message, 'hata') }
 }
 
+// Tam panel ayrı sekmede açılır; giriş anahtarı yenilendikçe ona da gönderilir
+let tamPencere = null
+$('tamBtn').onclick = () => { tamPencere = window.open(API + '/m/#t=' + encodeURIComponent(token), 'mcbotTam') }
+
 async function oturum(s) {
   token = s ? s.access_token : null
+  if (token && tamPencere && !tamPencere.closed) tamPencere.postMessage({ mcbotToken: token }, API)
   $('giris').classList.toggle('gizli', Boolean(token))
   $('panel').classList.toggle('gizli', !token)
   clearInterval(zamanlayici)
@@ -229,9 +253,14 @@ $('kayitBtn').onclick = async () => {
 $('cikisBtn').onclick = () => sb.auth.signOut()
 $('kaydetBtn').onclick = async () => {
   try {
-    await api('/api/ayar', { host: $('host').value, port: $('port').value || null, username: $('username').value, version: $('version').value, sahipler: $('sahipler').value })
+    await api('/api/ayar', { lan: $('lanSec').checked, giris: $('giris').value, host: $('host').value, port: $('port').value || null, username: $('username').value, version: $('version').value, sahipler: $('sahipler').value })
     yaz('ayarMesaj', 'Kaydedildi.', 'iyi')
   } catch (e) { yaz('ayarMesaj', e.message, 'hata') }
+}
+function lanGoster() { const l = $('lanSec').checked; $('kopruAlan').classList.toggle('gizli', !l); $('sunucuAlan').classList.toggle('gizli', l) }
+$('lanSec').onchange = lanGoster
+$('kopruKodBtn').onclick = async () => {
+  try { const v = await api('/api/kopru/kod', {}); $('kopruKod').textContent = v.kod; yaz('ayarMesaj', 'Kod hazır. Bilgisayarındaki MCBot\'ta Web köprüsü kartına yaz.', 'iyi') } catch (e) { yaz('ayarMesaj', e.message, 'hata') }
 }
 $('baslatBtn').onclick = async () => { try { await api('/api/baslat', {}); yaz('botMesaj', 'Başlatılıyor...', 'iyi') } catch (e) { yaz('botMesaj', e.message, 'hata') } }
 $('durdurBtn').onclick = async () => { try { await api('/api/durdur', {}); yaz('botMesaj', 'Durduruluyor...', 'iyi') } catch (e) { yaz('botMesaj', e.message, 'hata') } }
